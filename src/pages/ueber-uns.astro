@@ -114,7 +114,7 @@ const values = [
   .member + .member { margin-top: clamp(80px, 10vw, 160px); }
   .member.flip .member-media { order: 2; }
   .member-media { position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: var(--c-darkred); }
-  .member-media img, .member-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  .member-media img, .member-ph { object-position: 50% 30%; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
   .member:hover .member-media img, .member:hover .member-ph { transform: scale(1.04); }
   .member-ph {
     display: grid; place-content: center; justify-items: center; gap: 6px;
