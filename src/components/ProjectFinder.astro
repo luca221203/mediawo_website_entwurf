@@ -73,7 +73,7 @@ const clean = (t: string) => t.replace(/­/g, '');
 </div>
 
 <style>
-  .finder { display: grid; gap: 28px; max-width: 760px; }
+  .finder { display: grid; gap: clamp(32px, 4vw, 44px); max-width: 760px; }
   .finder-bar { height: 4px; border-radius: 99px; background: var(--c-line); overflow: hidden; }
   .finder-bar span { display: block; height: 100%; background: var(--c-red); transition: width 0.5s var(--ease); }
 
@@ -82,8 +82,9 @@ const clean = (t: string) => t.replace(/­/g, '');
   .finder-step[hidden] { display: none; }
   .finder-step:not([hidden]) { animation: step-in 0.45s var(--ease); }
   @keyframes step-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  .finder-q { padding: 0; margin-bottom: 22px; font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.2; }
-  .finder-done .finder-q { margin-bottom: 0; }
+  /* Abstand per padding statt margin – Safari ignoriert margin an <legend> teilweise */
+  .finder-q { padding: 0 0 clamp(28px, 4vw, 40px); margin: 0; font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.2; }
+  .finder-done .finder-q { padding-bottom: 0; }
   .finder-hint { color: var(--c-muted); font-size: 0.9375rem; font-weight: 300; margin-top: -8px; }
 
   /* Themen-Kacheln: Titel + kurze Unterzeile */
