@@ -239,7 +239,7 @@ export const team = [
     name: 'Kai Olbrich',
     role: 'Kreativkopf',
     initials: 'KO',
-    image: '/team/kai.webp',
+    image: '',
     bio: 'Kai hat Mediendesign studiert und ist bei Mediawo für alles Kreative zuständig – von der Idee über Dreh und Schnitt bis zum fertigen Design. Sein Anspruch: Inhalte, die nicht nur gut aussehen, sondern zur Marke passen und bei der richtigen Zielgruppe ankommen.',
     facts: [
       { label: 'Studium', value: 'Mediendesign' },
@@ -251,7 +251,7 @@ export const team = [
     name: 'Luca Wunderlich',
     role: 'Stratege',
     initials: 'LW',
-    image: '/team/luca.webp',
+    image: '',
     bio: 'Luca hat Betriebswirtschaftslehre studiert und behält bei Mediawo Strategie, Planung und Zahlen im Blick. Er sorgt dafür, dass jedes Projekt ein klares Ziel verfolgt und reibungslos läuft – und ist für unsere Kunden der direkte Draht.',
     facts: [
       { label: 'Studium', value: 'Betriebswirtschaftslehre' },

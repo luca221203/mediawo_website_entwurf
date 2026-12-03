@@ -51,7 +51,7 @@ import { team as founders } from '../data/site';
   .founders-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 32px); }
   .person:nth-child(2) { margin-top: clamp(0px, 6vw, 96px); }
   .person-media { position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: var(--c-darkred); }
-  .person-media img, .person-ph { object-position: 50% 30%; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  .person-media img, .person-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
   .person:hover .person-media img, .person:hover .person-ph { transform: scale(1.05); }
   .person-ph {
     display: grid; place-content: center; justify-items: center; gap: 6px;
