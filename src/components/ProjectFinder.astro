@@ -1,48 +1,68 @@
 ---
-// Anfrage-Check: drei kurze Fragen mit Fortschrittsbalken.
-// Am Ende öffnen Mail oder WhatsApp mit vorausgefülltem Betreff/Text – kein Formular, keine Datenübertragung an Dritte durch die Website.
+// Anfrage-Check: Schritt 1 = Thema wählen, danach drei kurze Fragen passend zum Thema.
+// Am Ende öffnen E-Mail oder WhatsApp mit vorausgefülltem Text – kein Formular, die Website überträgt nichts.
 import { finder, site } from '../data/site';
 
 interface Props { id: string }
 const { id } = Astro.props;
-const total = finder.length;
+const TOTAL = 4;
 const mail = `mailto:${site.email}?subject=${encodeURIComponent('Anfrage über die Website')}`;
 const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hallo Mediawo, ich interessiere mich für eine Zusammenarbeit.')}`;
+const clean = (t: string) => t.replace(/­/g, '');
 ---
 
 <div class="finder" id={id} data-finder data-email={site.email} data-whatsapp={site.whatsapp}>
-  <div class="finder-progress">
-    <p class="finder-count" aria-live="polite"><span data-count>Frage 1 von {total}</span></p>
-    <div class="finder-bar" role="progressbar" aria-valuemin="0" aria-valuemax={total} aria-valuenow="0" aria-label="Fortschritt">
-      <span data-bar></span>
+  <div class="finder-bar" role="progressbar" aria-valuemin="0" aria-valuemax={TOTAL} aria-valuenow="1" aria-label="Fortschritt">
+    <span data-bar style={`width:${100 / TOTAL}%`}></span>
+  </div>
+
+  <div class="finder-body">
+    <!-- Schritt 1: Thema -->
+    <fieldset class="finder-step" data-step="topic">
+      <legend class="finder-q">Wofür interessieren Sie sich?</legend>
+      <div class="finder-topics">
+        {finder.map((t) => (
+          <button type="button" class="finder-topic" data-topic={t.id} data-title={clean(t.title)}>
+            <strong>{t.title}</strong>
+            <span>{t.sub}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+
+    <!-- Schritte 2–4: Fragen je Thema -->
+    {finder.map((t) => t.questions.map((q, k) => (
+      <fieldset class="finder-step" data-step={`${t.id}-${k}`} data-label={q.label} hidden>
+        <legend class="finder-q">{q.q}</legend>
+        <div class="finder-options">
+          {q.options.map((o) => <button type="button" class="finder-opt" data-value={o}>{o}</button>)}
+        </div>
+      </fieldset>
+    )))}
+
+    <!-- Abschluss -->
+    <div class="finder-step finder-done" data-step="done" hidden>
+      <p class="finder-q">Fast geschafft – wie möchten Sie uns schreiben?</p>
+      <p class="finder-hint">Ihre Antworten sind schon in der Nachricht eingetragen. Sie müssen sie nur noch abschicken.</p>
+      <ul class="finder-summary" data-summary></ul>
+      <div class="finder-actions">
+        <a class="finder-cta" data-mail href={mail}>
+          <span class="finder-cta-label">Per E-Mail</span>
+          <span class="finder-cta-sub">Nachricht ist vorausgefüllt</span>
+          <span class="finder-cta-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="finder-cta" data-wa href={wa} target="_blank" rel="noopener noreferrer">
+          <span class="finder-cta-label">Per WhatsApp</span>
+          <span class="finder-cta-sub">Nachricht ist vorausgefüllt</span>
+          <span class="finder-cta-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   </div>
 
-  {finder.map((step, i) => (
-    <fieldset class="finder-step" data-step={i} data-id={step.id} data-label={step.label} data-multi={step.multi ? '1' : ''} hidden={i !== 0}>
-      <legend class="finder-q">{step.q}</legend>
-      {step.hint && <p class="finder-hint">{step.hint}</p>}
-      <div class="finder-options">
-        {step.options.map((o) => (
-          <button type="button" class="finder-opt" data-value={o} aria-pressed="false">{o}</button>
-        ))}
-      </div>
-      <div class="finder-nav">
-        {i > 0 && <button type="button" class="finder-back" data-back>← Zurück</button>}
-        {step.multi && <button type="button" class="pill finder-next" data-next disabled>Weiter <span aria-hidden="true">→</span></button>}
-      </div>
-    </fieldset>
-  ))}
-
-  <div class="finder-step finder-done" data-step={total} hidden>
-    <p class="finder-q">Danke! Wie möchten Sie uns erreichen?</p>
-    <p class="finder-hint">Ihre Antworten sind schon eingetragen – Sie müssen die Nachricht nur noch abschicken.</p>
-    <ul class="finder-summary" data-summary></ul>
-    <div class="finder-actions">
-      <a class="finder-cta" data-mail href={mail}>Per E-Mail senden <span aria-hidden="true">→</span></a>
-      <a class="finder-cta finder-cta--wa" data-wa href={wa} target="_blank" rel="noopener noreferrer">Per WhatsApp senden <span aria-hidden="true">↗</span></a>
-    </div>
-    <button type="button" class="finder-back" data-restart>Neu starten</button>
+  <div class="finder-foot">
+    <button type="button" class="finder-back" data-back hidden>← Zurück</button>
+    <p class="finder-count" aria-live="polite" data-count>Schritt 1 von {TOTAL}</p>
   </div>
 
   <div class="finder-direct">
@@ -53,143 +73,152 @@ const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hallo Medi
 </div>
 
 <style>
-  .finder { display: grid; gap: 28px; max-width: 720px; }
-  .finder-progress { display: grid; gap: 12px; }
-  .finder-count { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); }
-  .finder-bar { height: 3px; border-radius: 99px; background: var(--c-line); overflow: hidden; }
-  .finder-bar span { display: block; height: 100%; width: 0; background: var(--c-red); transition: width 0.5s var(--ease); }
+  .finder { display: grid; gap: 28px; max-width: 760px; }
+  .finder-bar { height: 4px; border-radius: 99px; background: var(--c-line); overflow: hidden; }
+  .finder-bar span { display: block; height: 100%; background: var(--c-red); transition: width 0.5s var(--ease); }
 
-  .finder-step { border: 0; margin: 0; padding: 0; display: grid; gap: 18px; min-width: 0; }
+  .finder-body { min-height: 0; }
+  .finder-step { border: 0; margin: 0; padding: 0; display: grid; gap: 22px; min-width: 0; }
   .finder-step[hidden] { display: none; }
-  .finder-step:not([hidden]) { animation: step-in 0.5s var(--ease); }
-  @keyframes step-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  .finder-q { padding: 0; font-weight: 700; text-transform: uppercase; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.15; }
-  .finder-hint { color: var(--c-muted); font-size: 0.875rem; font-weight: 300; margin-top: -6px; }
+  .finder-step:not([hidden]) { animation: step-in 0.45s var(--ease); }
+  @keyframes step-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .finder-q { padding: 0; margin-bottom: 22px; font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.2; }
+  .finder-done .finder-q { margin-bottom: 0; }
+  .finder-hint { color: var(--c-muted); font-size: 0.9375rem; font-weight: 300; margin-top: -8px; }
 
-  .finder-options { display: flex; flex-wrap: wrap; gap: 10px; }
-  .finder-opt {
-    padding: 14px 22px; border-radius: 99px; cursor: pointer;
+  /* Themen-Kacheln: Titel + kurze Unterzeile */
+  .finder-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .finder-topic {
+    display: grid; gap: 4px; text-align: left; padding: 20px 22px; border-radius: 10px; cursor: pointer;
     background: transparent; color: var(--c-fg); border: 1px solid var(--c-line);
-    font-size: 0.9375rem; transition: background 0.25s, border-color 0.25s, color 0.25s;
+    transition: border-color 0.2s, background-color 0.2s;
   }
-  .finder-opt:hover { border-color: rgba(255, 255, 255, 0.5); }
-  .finder-opt[aria-pressed='true'] { background: var(--c-red); border-color: var(--c-red); color: var(--c-white); }
-  .finder-opt:focus-visible { outline: 2px solid var(--c-red); outline-offset: 3px; }
+  .finder-topic strong { font-size: 1.0625rem; font-weight: 600; }
+  .finder-topic span { font-size: 0.875rem; font-weight: 300; color: var(--c-muted); transition: color 0.2s; }
 
-  .finder-nav { display: flex; align-items: center; gap: 20px; min-height: 52px; }
-  .finder-back { background: none; border: 0; padding: 0; cursor: pointer; color: var(--c-muted); font-size: 0.875rem; transition: color 0.2s; }
+  /* Antworten als Liste */
+  .finder-options { display: grid; gap: 10px; }
+  .finder-opt {
+    text-align: left; padding: 18px 22px; border-radius: 10px; cursor: pointer;
+    background: transparent; color: var(--c-fg); border: 1px solid var(--c-line);
+    font-size: 1rem; transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  @media (hover: hover) { .finder-topic:hover, .finder-opt:hover { border-color: rgba(255, 255, 255, 0.55); } }
+  .finder-topic.is-on, .finder-opt.is-on { background-color: var(--c-red); border-color: var(--c-red); color: var(--c-white); }
+  .finder-topic.is-on span { color: rgba(255, 255, 255, 0.85); }
+  .finder-topic:focus-visible, .finder-opt:focus-visible { outline: 2px solid var(--c-red); outline-offset: 3px; }
+
+  .finder-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 24px; }
+  .finder-back { background: none; border: 0; padding: 0; cursor: pointer; color: var(--c-muted); font-size: 0.9375rem; transition: color 0.2s; }
   .finder-back:hover { color: var(--c-fg); }
-  .finder-next[disabled] { opacity: 0.4; pointer-events: none; }
+  .finder-back[hidden] { display: none; }
+  .finder-count { margin-left: auto; font-size: 0.875rem; color: var(--c-muted); }
 
   .finder-summary { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--c-line); }
   .finder-summary :global(li) { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--c-line); font-size: 0.9375rem; }
   .finder-summary :global(span) { color: var(--c-muted); }
   .finder-summary :global(strong) { font-weight: 500; }
 
-  .finder-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+  /* Große Abschluss-Buttons: Umriss, füllt sich beim Hover direkt rot */
+  .finder-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
   .finder-cta {
-    position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 12px;
-    padding: 18px 30px; border-radius: 99px; background: var(--c-red); color: var(--c-white); font-weight: 600; font-size: 0.9375rem;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; row-gap: 2px;
+    padding: 26px 30px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.35); color: var(--c-fg);
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s;
   }
-  .finder-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-white); transform: translateY(101%); transition: transform 0.45s var(--ease); }
-  .finder-cta:hover { color: var(--c-red); }
-  .finder-cta:hover::before { transform: none; }
-  .finder-cta--wa { background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); }
-  .finder-cta--wa::before { background: var(--c-red); }
-  .finder-cta--wa:hover { color: var(--c-white); border-color: var(--c-red); }
-  .finder-done .finder-back { justify-self: start; }
+  .finder-cta-label { font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 600; }
+  .finder-cta-sub { grid-row: 2; font-size: 0.8125rem; font-weight: 300; color: var(--c-muted); transition: color 0.25s; }
+  .finder-cta-arrow { grid-row: 1 / span 2; grid-column: 2; font-size: 1.5rem; }
+  .finder-cta:hover, .finder-cta:focus-visible { background-color: var(--c-red); border-color: var(--c-red); color: var(--c-white); }
+  .finder-cta:hover .finder-cta-sub, .finder-cta:focus-visible .finder-cta-sub { color: rgba(255, 255, 255, 0.85); }
 
   .finder-direct { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 20px; border-top: 1px solid var(--c-line); font-size: 0.875rem; color: var(--c-muted); }
   .finder-direct a { color: var(--c-fg); text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s; }
   .finder-direct a:hover { color: var(--c-red); }
 
-  @media (max-width: 560px) {
+  @media (max-width: 600px) {
+    .finder-topics, .finder-actions { grid-template-columns: 1fr; }
     .finder-summary :global(li) { grid-template-columns: 1fr; gap: 2px; }
-    .finder-actions { flex-direction: column; }
-    .finder-cta { justify-content: center; }
   }
 </style>
 
 <script>
+  const TOTAL = 4;
   document.querySelectorAll<HTMLElement>('[data-finder]').forEach((root) => {
-    const steps = [...root.querySelectorAll<HTMLElement>('.finder-step')];
-    const total = steps.length - 1; // letzter Schritt = Abschluss
-    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const step = (key: string) => root.querySelector<HTMLElement>(`[data-step="${key}"]`)!;
+    const all = [...root.querySelectorAll<HTMLElement>('.finder-step')];
     const bar = root.querySelector<HTMLElement>('[data-bar]')!;
-    const barWrap = bar.parentElement!;
-    const answers: Record<string, string[]> = {};
-    const labels: Record<string, string> = {};
-    let current = 0;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
 
-    steps.slice(0, total).forEach((s) => (labels[s.dataset.id!] = s.dataset.label!));
+    let topic = '';
+    let topicTitle = '';
+    let pos = 0; // 0 = Thema, 1–3 = Fragen, 4 = Abschluss
+    const answers: string[] = [];
 
-    const show = (i: number) => {
-      current = i;
-      steps.forEach((s, k) => (s.hidden = k !== i));
-      const done = i >= total;
-      count.textContent = done ? 'Fertig' : `Frage ${i + 1} von ${total}`;
-      bar.style.width = `${(Math.min(i, total) / total) * 100}%`;
-      barWrap.setAttribute('aria-valuenow', String(Math.min(i, total)));
+    const keyAt = (p: number) => (p === 0 ? 'topic' : p >= TOTAL ? 'done' : `${topic}-${p - 1}`);
+
+    const show = (p: number, focus = true) => {
+      pos = p;
+      const current = step(keyAt(p));
+      all.forEach((s) => (s.hidden = s !== current));
+      const done = p >= TOTAL;
+      bar.style.width = `${(Math.min(p + 1, TOTAL) / TOTAL) * 100}%`;
+      bar.parentElement!.setAttribute('aria-valuenow', String(Math.min(p + 1, TOTAL)));
+      count.textContent = done ? 'Fertig' : `Schritt ${p + 1} von ${TOTAL}`;
+      back.hidden = p === 0;
+      // Markierung der bisherigen Antwort beim Zurückgehen
+      current.querySelectorAll<HTMLElement>('.finder-opt').forEach((b) => b.classList.toggle('is-on', b.dataset.value === answers[p - 1]));
       if (done) build();
-      // Fokus auf den neuen Schritt (Tastatur & Screenreader)
-      const focusTarget = steps[i].querySelector<HTMLElement>('button, a');
-      focusTarget?.focus({ preventScroll: true });
+      if (focus) current.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true });
     };
 
     const build = () => {
       const summary = root.querySelector<HTMLElement>('[data-summary]')!;
       summary.replaceChildren();
-      const lines: string[] = [];
-      for (const [id, vals] of Object.entries(answers)) {
-        if (!vals.length) continue;
-        const li = document.createElement('li');
-        const k = document.createElement('span');
-        k.textContent = labels[id];
-        const v = document.createElement('strong');
-        v.textContent = vals.join(', ');
-        li.append(k, v);
-        summary.append(li);
-        lines.push(`${labels[id]}: ${vals.join(', ')}`);
+      const rows: [string, string][] = [['Thema', topicTitle]];
+      for (let k = 0; k < TOTAL - 1; k++) {
+        if (answers[k]) rows.push([step(`${topic}-${k}`).dataset.label!, answers[k]]);
       }
-      const body = `Hallo Mediawo,\n\nich interessiere mich für eine Zusammenarbeit:\n\n${lines.map((l) => '– ' + l).join('\n')}\n\n[Hier gerne kurz Ihr Vorhaben beschreiben]\n\nViele Grüße`;
-      const waText = `Hallo Mediawo, ich interessiere mich für eine Zusammenarbeit.\n\n${lines.map((l) => '– ' + l).join('\n')}`;
+      for (const [label, value] of rows) {
+        const li = document.createElement('li');
+        const a = document.createElement('span');
+        a.textContent = label;
+        const b = document.createElement('strong');
+        b.textContent = value;
+        li.append(a, b);
+        summary.append(li);
+      }
+      const lines = rows.map(([l, v]) => `– ${l}: ${v}`).join('\n');
+      const body = `Hallo Mediawo,\n\nich interessiere mich für ${topicTitle}:\n\n${lines}\n\n[Hier gerne kurz Ihr Vorhaben beschreiben]\n\nViele Grüße`;
+      const waText = `Hallo Mediawo, ich interessiere mich für ${topicTitle}.\n\n${lines}`;
       root.querySelector<HTMLAnchorElement>('[data-mail]')!.href =
-        `mailto:${root.dataset.email}?subject=${encodeURIComponent('Anfrage über die Website')}&body=${encodeURIComponent(body)}`;
+        `mailto:${root.dataset.email}?subject=${encodeURIComponent(`Anfrage ${topicTitle} über die Website`)}&body=${encodeURIComponent(body)}`;
       root.querySelector<HTMLAnchorElement>('[data-wa]')!.href =
         `https://wa.me/${root.dataset.whatsapp}?text=${encodeURIComponent(waText)}`;
     };
 
-    steps.slice(0, total).forEach((step, i) => {
-      const id = step.dataset.id!;
-      const multi = !!step.dataset.multi;
-      const next = step.querySelector<HTMLButtonElement>('[data-next]');
-      step.querySelectorAll<HTMLButtonElement>('.finder-opt').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.value!;
-          if (multi) {
-            const on = btn.getAttribute('aria-pressed') !== 'true';
-            btn.setAttribute('aria-pressed', String(on));
-            const set = new Set(answers[id] ?? []);
-            on ? set.add(val) : set.delete(val);
-            answers[id] = [...set];
-            if (next) next.disabled = answers[id].length === 0;
-          } else {
-            step.querySelectorAll('.finder-opt').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-            btn.setAttribute('aria-pressed', 'true');
-            answers[id] = [val];
-            setTimeout(() => show(i + 1), 220);
-          }
-        });
-      });
-      next?.addEventListener('click', () => show(i + 1));
-    });
+    const advance = (btn: HTMLElement, after: () => void) => {
+      btn.parentElement!.querySelectorAll('.is-on').forEach((b) => b.classList.remove('is-on'));
+      btn.classList.add('is-on');
+      setTimeout(after, 200);
+    };
 
-    root.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show(Math.max(0, current - 1))));
-    root.querySelector('[data-restart]')?.addEventListener('click', () => {
-      for (const k of Object.keys(answers)) delete answers[k];
-      root.querySelectorAll('.finder-opt').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      root.querySelectorAll<HTMLButtonElement>('[data-next]').forEach((b) => (b.disabled = true));
-      show(0);
-    });
+    root.querySelectorAll<HTMLElement>('.finder-topic').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (topic !== btn.dataset.topic) answers.length = 0; // anderes Thema → Antworten zurücksetzen
+        topic = btn.dataset.topic!;
+        topicTitle = btn.dataset.title!;
+        advance(btn, () => show(1));
+      }),
+    );
+    root.querySelectorAll<HTMLElement>('.finder-opt').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        answers[pos - 1] = btn.dataset.value!;
+        advance(btn, () => show(pos + 1));
+      }),
+    );
+    back.addEventListener('click', () => show(Math.max(0, pos - 1)));
   });
 </script>

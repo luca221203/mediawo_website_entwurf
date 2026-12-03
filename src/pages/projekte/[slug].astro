@@ -211,11 +211,9 @@ const cover = p.cover || p.image;
   .site-btn {
     position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 12px;
     padding: 18px 34px; border-radius: 99px; background: var(--c-white); color: var(--c-ink);
-    font-size: 0.9375rem; font-weight: 600; transition: color 0.3s;
+    font-size: 0.9375rem; font-weight: 600; transition: color 0.25s, background-color 0.25s;
   }
-  .site-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-red); transform: translateY(101%); transition: transform 0.4s var(--ease); }
-  a.site-btn:hover { color: var(--c-white); }
-  a.site-btn:hover::before { transform: none; }
+  a.site-btn:hover, a.site-btn:focus-visible { background-color: var(--c-red); color: var(--c-white); }
   .site-btn.is-pending { cursor: default; opacity: 0.85; }
   .site-btn .soon { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-muted); }
 

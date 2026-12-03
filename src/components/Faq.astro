@@ -48,8 +48,8 @@ import { faq } from '../data/site';
     display: inline-flex; align-items: center; gap: 12px; padding: 16px 30px; border-radius: 99px;
     background: var(--c-ink); color: var(--c-white); font-size: 0.9375rem; font-weight: 600;
   }
-  .faq-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-red); transform: translateY(101%); transition: transform 0.4s var(--ease); }
-  .faq-btn:hover::before { transform: none; }
+  .faq-btn { transition: background-color 0.25s; }
+  .faq-btn:hover, .faq-btn:focus-visible { background-color: var(--c-red); }
   .faq-btn span { transition: transform 0.4s var(--ease); }
   .faq-btn:hover span { transform: translateX(4px); }
 

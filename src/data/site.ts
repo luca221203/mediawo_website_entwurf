@@ -292,27 +292,57 @@ export const faq = [
 //  ANFRAGE-CHECK – kurzer Fragenkatalog statt Kontaktformular.
 //  Am Ende öffnen sich Mail oder WhatsApp mit vorausgefülltem Text.
 // ─────────────────────────────────────────────────────────────
+// Anfrage-Check: Schritt 1 = Thema, danach drei kurze Fragen passend zum Thema.
+// label = Bezeichnung in der Zusammenfassung und in der vorausgefüllten Nachricht.
+const startFrage = { q: 'Wann soll es losgehen?', label: 'Start', options: ['So schnell wie möglich', 'In 1–3 Monaten', 'Später / noch offen'] };
+
 export const finder = [
   {
-    id: 'ziel',
-    label: 'Ziel',
-    q: 'Was möchten Sie erreichen?',
-    multi: false,
-    options: ['Mehr Kunden gewinnen', 'Neue Mitarbeitende finden', 'Professioneller auftreten', 'Abläufe vereinfachen', 'Etwas anderes'],
+    id: 'social', title: 'Social Media', sub: 'Reichweite & Community aufbauen',
+    questions: [
+      { q: 'Wie aktiv sind Sie aktuell auf Social Media?', label: 'Aktuell', options: ['Noch gar nicht', 'Unregelmäßig', 'Regelmäßig, aber ohne Strategie', 'Schon sehr aktiv'] },
+      { q: 'Wie oft möchten Sie posten?', label: 'Beiträge', options: ['1–2 Beiträge pro Woche', '3–4 Beiträge pro Woche', 'Täglich', 'Weiß ich noch nicht'] },
+      { q: 'Was ist Ihr Ziel mit Social Media?', label: 'Ziel', options: ['Neue Kunden gewinnen', 'Mitarbeitende finden', 'Bekannter werden', 'Community aufbauen'] },
+    ],
   },
   {
-    id: 'leistung',
-    label: 'Leistungen',
-    q: 'Was brauchen Sie dafür?',
-    hint: 'Mehrfachauswahl möglich',
-    multi: true,
-    options: ['Video', 'Social Media', 'Website', 'Branding', 'KI & Automatisierung', 'Weiß ich noch nicht'],
+    id: 'recruiting', title: 'Recruiting', sub: 'Neue Mitarbeitende gewinnen',
+    questions: [
+      { q: 'Wie viele Stellen möchten Sie besetzen?', label: 'Stellen', options: ['1 Stelle', '2–3 Stellen', '4 oder mehr Stellen'] },
+      { q: 'In welchem Bereich?', label: 'Bereich', options: ['Handwerk & Technik', 'Pflege & Gesundheit', 'Büro & Verwaltung', 'Ein anderer Bereich'] },
+      { q: 'Wie dringend ist es?', label: 'Start', options: ['Sofort', 'In 1–3 Monaten', 'Langfristig'] },
+    ],
   },
   {
-    id: 'start',
-    label: 'Start',
-    q: 'Wann soll es losgehen?',
-    multi: false,
-    options: ['So schnell wie möglich', 'In 1–3 Monaten', 'Später / noch offen'],
+    id: 'video', title: 'Video', sub: 'Imagefilm, Reels & mehr',
+    questions: [
+      { q: 'Welche Art von Video schwebt Ihnen vor?', label: 'Videoart', options: ['Imagefilm', 'Reels für Social Media', 'Recruiting-Video', 'Event- oder Produktvideo'] },
+      { q: 'Wie viele Videos brauchen Sie?', label: 'Umfang', options: ['Ein einzelnes Video', 'Mehrere Videos als Paket', 'Regelmäßig neue Videos'] },
+      startFrage,
+    ],
+  },
+  {
+    id: 'web', title: 'Webdesign', sub: 'Neue Website oder Relaunch',
+    questions: [
+      { q: 'Haben Sie bereits eine Website?', label: 'Ausgangslage', options: ['Nein, sie wäre ganz neu', 'Ja, sie soll erneuert werden', 'Ja, nur kleine Anpassungen'] },
+      { q: 'Wie umfangreich soll die Website werden?', label: 'Umfang', options: ['Eine Seite (Onepager)', '2–5 Seiten', 'Mehr als 5 Seiten', 'Weiß ich noch nicht'] },
+      startFrage,
+    ],
+  },
+  {
+    id: 'branding', title: 'Branding', sub: 'Logo, Farben & Auftritt',
+    questions: [
+      { q: 'Wo stehen Sie gerade?', label: 'Ausgangslage', options: ['Neugründung', 'Bestehende Marke auffrischen', 'Kompletter Neuauftritt'] },
+      { q: 'Was brauchen Sie vor allem?', label: 'Bedarf', options: ['Ein Logo', 'Ein komplettes Erscheinungsbild', 'Visitenkarten & Drucksachen', 'Weiß ich noch nicht'] },
+      startFrage,
+    ],
+  },
+  {
+    id: 'ki', title: 'KI & Automatisierung', sub: 'Abläufe einfacher machen',
+    questions: [
+      { q: 'Welche Abläufe möchten Sie vereinfachen?', label: 'Abläufe', options: ['Anfragen & Kundenkommunikation', 'Angebote & Rechnungen', 'Interne Organisation', 'Weiß ich noch nicht genau'] },
+      { q: 'Wie viel Zeit kostet Sie das pro Woche?', label: 'Zeitaufwand', options: ['Unter 2 Stunden', '2–5 Stunden', 'Mehr als 5 Stunden'] },
+      startFrage,
+    ],
   },
 ];
