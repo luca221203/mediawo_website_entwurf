@@ -1,0 +1,195 @@
+---
+// Anfrage-Check: drei kurze Fragen mit Fortschrittsbalken.
+// Am Ende öffnen Mail oder WhatsApp mit vorausgefülltem Betreff/Text – kein Formular, keine Datenübertragung an Dritte durch die Website.
+import { finder, site } from '../data/site';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const total = finder.length;
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('Anfrage über die Website')}`;
+const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hallo Mediawo, ich interessiere mich für eine Zusammenarbeit.')}`;
+---
+
+<div class="finder" id={id} data-finder data-email={site.email} data-whatsapp={site.whatsapp}>
+  <div class="finder-progress">
+    <p class="finder-count" aria-live="polite"><span data-count>Frage 1 von {total}</span></p>
+    <div class="finder-bar" role="progressbar" aria-valuemin="0" aria-valuemax={total} aria-valuenow="0" aria-label="Fortschritt">
+      <span data-bar></span>
+    </div>
+  </div>
+
+  {finder.map((step, i) => (
+    <fieldset class="finder-step" data-step={i} data-id={step.id} data-label={step.label} data-multi={step.multi ? '1' : ''} hidden={i !== 0}>
+      <legend class="finder-q">{step.q}</legend>
+      {step.hint && <p class="finder-hint">{step.hint}</p>}
+      <div class="finder-options">
+        {step.options.map((o) => (
+          <button type="button" class="finder-opt" data-value={o} aria-pressed="false">{o}</button>
+        ))}
+      </div>
+      <div class="finder-nav">
+        {i > 0 && <button type="button" class="finder-back" data-back>← Zurück</button>}
+        {step.multi && <button type="button" class="pill finder-next" data-next disabled>Weiter <span aria-hidden="true">→</span></button>}
+      </div>
+    </fieldset>
+  ))}
+
+  <div class="finder-step finder-done" data-step={total} hidden>
+    <p class="finder-q">Danke! Wie möchten Sie uns erreichen?</p>
+    <p class="finder-hint">Ihre Antworten sind schon eingetragen – Sie müssen die Nachricht nur noch abschicken.</p>
+    <ul class="finder-summary" data-summary></ul>
+    <div class="finder-actions">
+      <a class="finder-cta" data-mail href={mail}>Per E-Mail senden <span aria-hidden="true">→</span></a>
+      <a class="finder-cta finder-cta--wa" data-wa href={wa} target="_blank" rel="noopener noreferrer">Per WhatsApp senden <span aria-hidden="true">↗</span></a>
+    </div>
+    <button type="button" class="finder-back" data-restart>Neu starten</button>
+  </div>
+
+  <div class="finder-direct">
+    <span>Lieber direkt?</span>
+    <a href={mail}>E-Mail schreiben</a>
+    <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  </div>
+</div>
+
+<style>
+  .finder { display: grid; gap: 28px; max-width: 720px; }
+  .finder-progress { display: grid; gap: 12px; }
+  .finder-count { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); }
+  .finder-bar { height: 3px; border-radius: 99px; background: var(--c-line); overflow: hidden; }
+  .finder-bar span { display: block; height: 100%; width: 0; background: var(--c-red); transition: width 0.5s var(--ease); }
+
+  .finder-step { border: 0; margin: 0; padding: 0; display: grid; gap: 18px; min-width: 0; }
+  .finder-step[hidden] { display: none; }
+  .finder-step:not([hidden]) { animation: step-in 0.5s var(--ease); }
+  @keyframes step-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .finder-q { padding: 0; font-weight: 700; text-transform: uppercase; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.15; }
+  .finder-hint { color: var(--c-muted); font-size: 0.875rem; font-weight: 300; margin-top: -6px; }
+
+  .finder-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .finder-opt {
+    padding: 14px 22px; border-radius: 99px; cursor: pointer;
+    background: transparent; color: var(--c-fg); border: 1px solid var(--c-line);
+    font-size: 0.9375rem; transition: background 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .finder-opt:hover { border-color: rgba(255, 255, 255, 0.5); }
+  .finder-opt[aria-pressed='true'] { background: var(--c-red); border-color: var(--c-red); color: var(--c-white); }
+  .finder-opt:focus-visible { outline: 2px solid var(--c-red); outline-offset: 3px; }
+
+  .finder-nav { display: flex; align-items: center; gap: 20px; min-height: 52px; }
+  .finder-back { background: none; border: 0; padding: 0; cursor: pointer; color: var(--c-muted); font-size: 0.875rem; transition: color 0.2s; }
+  .finder-back:hover { color: var(--c-fg); }
+  .finder-next[disabled] { opacity: 0.4; pointer-events: none; }
+
+  .finder-summary { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--c-line); }
+  .finder-summary :global(li) { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--c-line); font-size: 0.9375rem; }
+  .finder-summary :global(span) { color: var(--c-muted); }
+  .finder-summary :global(strong) { font-weight: 500; }
+
+  .finder-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+  .finder-cta {
+    position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 30px; border-radius: 99px; background: var(--c-red); color: var(--c-white); font-weight: 600; font-size: 0.9375rem;
+  }
+  .finder-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-white); transform: translateY(101%); transition: transform 0.45s var(--ease); }
+  .finder-cta:hover { color: var(--c-red); }
+  .finder-cta:hover::before { transform: none; }
+  .finder-cta--wa { background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); }
+  .finder-cta--wa::before { background: var(--c-red); }
+  .finder-cta--wa:hover { color: var(--c-white); border-color: var(--c-red); }
+  .finder-done .finder-back { justify-self: start; }
+
+  .finder-direct { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 20px; border-top: 1px solid var(--c-line); font-size: 0.875rem; color: var(--c-muted); }
+  .finder-direct a { color: var(--c-fg); text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s; }
+  .finder-direct a:hover { color: var(--c-red); }
+
+  @media (max-width: 560px) {
+    .finder-summary :global(li) { grid-template-columns: 1fr; gap: 2px; }
+    .finder-actions { flex-direction: column; }
+    .finder-cta { justify-content: center; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-finder]').forEach((root) => {
+    const steps = [...root.querySelectorAll<HTMLElement>('.finder-step')];
+    const total = steps.length - 1; // letzter Schritt = Abschluss
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const barWrap = bar.parentElement!;
+    const answers: Record<string, string[]> = {};
+    const labels: Record<string, string> = {};
+    let current = 0;
+
+    steps.slice(0, total).forEach((s) => (labels[s.dataset.id!] = s.dataset.label!));
+
+    const show = (i: number) => {
+      current = i;
+      steps.forEach((s, k) => (s.hidden = k !== i));
+      const done = i >= total;
+      count.textContent = done ? 'Fertig' : `Frage ${i + 1} von ${total}`;
+      bar.style.width = `${(Math.min(i, total) / total) * 100}%`;
+      barWrap.setAttribute('aria-valuenow', String(Math.min(i, total)));
+      if (done) build();
+      // Fokus auf den neuen Schritt (Tastatur & Screenreader)
+      const focusTarget = steps[i].querySelector<HTMLElement>('button, a');
+      focusTarget?.focus({ preventScroll: true });
+    };
+
+    const build = () => {
+      const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+      summary.replaceChildren();
+      const lines: string[] = [];
+      for (const [id, vals] of Object.entries(answers)) {
+        if (!vals.length) continue;
+        const li = document.createElement('li');
+        const k = document.createElement('span');
+        k.textContent = labels[id];
+        const v = document.createElement('strong');
+        v.textContent = vals.join(', ');
+        li.append(k, v);
+        summary.append(li);
+        lines.push(`${labels[id]}: ${vals.join(', ')}`);
+      }
+      const body = `Hallo Mediawo,\n\nich interessiere mich für eine Zusammenarbeit:\n\n${lines.map((l) => '– ' + l).join('\n')}\n\n[Hier gerne kurz Ihr Vorhaben beschreiben]\n\nViele Grüße`;
+      const waText = `Hallo Mediawo, ich interessiere mich für eine Zusammenarbeit.\n\n${lines.map((l) => '– ' + l).join('\n')}`;
+      root.querySelector<HTMLAnchorElement>('[data-mail]')!.href =
+        `mailto:${root.dataset.email}?subject=${encodeURIComponent('Anfrage über die Website')}&body=${encodeURIComponent(body)}`;
+      root.querySelector<HTMLAnchorElement>('[data-wa]')!.href =
+        `https://wa.me/${root.dataset.whatsapp}?text=${encodeURIComponent(waText)}`;
+    };
+
+    steps.slice(0, total).forEach((step, i) => {
+      const id = step.dataset.id!;
+      const multi = !!step.dataset.multi;
+      const next = step.querySelector<HTMLButtonElement>('[data-next]');
+      step.querySelectorAll<HTMLButtonElement>('.finder-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.value!;
+          if (multi) {
+            const on = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(on));
+            const set = new Set(answers[id] ?? []);
+            on ? set.add(val) : set.delete(val);
+            answers[id] = [...set];
+            if (next) next.disabled = answers[id].length === 0;
+          } else {
+            step.querySelectorAll('.finder-opt').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            btn.setAttribute('aria-pressed', 'true');
+            answers[id] = [val];
+            setTimeout(() => show(i + 1), 220);
+          }
+        });
+      });
+      next?.addEventListener('click', () => show(i + 1));
+    });
+
+    root.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show(Math.max(0, current - 1))));
+    root.querySelector('[data-restart]')?.addEventListener('click', () => {
+      for (const k of Object.keys(answers)) delete answers[k];
+      root.querySelectorAll('.finder-opt').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      root.querySelectorAll<HTMLButtonElement>('[data-next]').forEach((b) => (b.disabled = true));
+      show(0);
+    });
+  });
+</script>

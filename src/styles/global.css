@@ -124,15 +124,38 @@ h1, h2, .headline { font-weight: 700; text-transform: uppercase; letter-spacing:
 }
 @media (max-width: 700px) { .project-grid { grid-template-columns: 1fr; } }
 
-/* Umriss-Button */
+/* Umriss-Button – einheitlicher Hover: Füllung fährt von unten herein.
+   Farben je Hintergrund über --btn-line / --btn-fill / --btn-on-fill */
 .pill {
-  display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--c-line); border-radius: 99px;
-  padding: 16px 30px; font-size: 0.9375rem; transition: border-color 0.3s, color 0.3s, background 0.3s;
+  --btn-line: rgba(255, 255, 255, 0.35); --btn-fill: var(--c-red); --btn-on-fill: var(--c-white);
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 10px; width: fit-content;
+  border: 1px solid var(--btn-line); border-radius: 99px;
+  padding: 16px 30px; font-size: 0.9375rem; font-weight: 500;
+  transition: color 0.35s, border-color 0.35s;
 }
-.pill:hover { border-color: var(--c-red); color: var(--c-red); }
+.pill::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--btn-fill);
+  transform: translateY(101%); transition: transform 0.45s var(--ease);
+}
+.pill:hover, .pill:focus-visible { color: var(--btn-on-fill); border-color: var(--btn-fill); }
+.pill:hover::before, .pill:focus-visible::before { transform: none; }
+.pill span { transition: transform 0.4s var(--ease); }
+.pill:hover span { transform: translateX(4px); }
+/* Variante auf rotem Grund: füllt sich weiß, Schrift rot */
+.pill--on-red { --btn-line: rgba(255, 255, 255, 0.6); --btn-fill: var(--c-white); --btn-on-fill: var(--c-red); }
 
 /* Section mit data-sticky-reveal (per Skript markiert, siehe effects.ts) */
 .sticky-reveal { position: sticky !important; top: 0; z-index: 0; transform-origin: center top; }
+
+/* „Ansehen“-Cursor über Projektbildern (siehe ProjectCard.astro) */
+.view-cursor {
+  position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none;
+  display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%;
+  background: var(--c-red); color: var(--c-white); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em;
+  opacity: 0; scale: 0.4; transition: opacity 0.25s, scale 0.35s var(--ease);
+}
+.view-cursor.is-on { opacity: 1; scale: 1; }
 
 /* Scroll-Reveal */
 .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }

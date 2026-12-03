@@ -22,7 +22,6 @@ const { project: p, index } = Astro.props;
         </div>
       )}
       <div class="grain" aria-hidden="true"></div>
-      <span class="project-cta">Ansehen <span aria-hidden="true">→</span></span>
     </div>
     <div class="project-info">
       <h3 data-split>{p.title}</h3>
@@ -73,18 +72,39 @@ const { project: p, index } = Astro.props;
     padding: 10px 18px; border: 1px dashed rgba(255, 255, 255, 0.6); border-radius: 4px;
     font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85);
   }
-  .project-cta {
-    position: absolute; right: 20px; bottom: 20px; display: inline-flex; gap: 8px;
-    padding: 10px 18px; border-radius: 99px; font-size: 0.8125rem; font-weight: 400;
-    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(12px);
-    opacity: 0; transform: translateY(10px);
-    transition: opacity 0.4s, transform 0.5s var(--ease);
-  }
-  .project-link:hover .project-cta { opacity: 1; transform: none; }
 
   .project-info { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 22px; }
   .project-info h3 { font-size: clamp(1.15rem, 1.6vw, 1.5rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0; line-height: 1.25; transition: color 0.3s; }
   .project-link:hover h3 { color: var(--c-red); }
   .project-year { color: var(--c-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
   .project-cat { margin-top: 6px; color: var(--c-muted); font-size: 0.875rem; font-weight: 300; }
+
+  /* Eigener Cursor über dem Projektbild (nur Maus/Trackpad) */
+  @media (hover: hover) and (pointer: fine) {
+    .project-media { cursor: none; }
+  }
 </style>
+
+<script>
+  // Roter „Ansehen“-Button folgt der Maus über den Projektbildern.
+  // Außerhalb der Bilder erscheint wieder der normale Mauszeiger.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !document.querySelector('.view-cursor')) {
+    const cur = document.createElement('div');
+    cur.className = 'view-cursor';
+    cur.setAttribute('aria-hidden', 'true');
+    cur.textContent = 'Ansehen';
+    document.body.appendChild(cur);
+    let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+    const loop = () => {
+      cx += (x - cx) * 0.25; cy += (y - cy) * 0.25;
+      cur.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(loop) : 0;
+    };
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(loop); };
+    document.querySelectorAll<HTMLElement>('.project-media').forEach((m) => {
+      m.addEventListener('pointerenter', (e) => { x = cx = e.clientX; y = cy = e.clientY; loop(); cur.classList.add('is-on'); });
+      m.addEventListener('pointermove', move);
+      m.addEventListener('pointerleave', () => cur.classList.remove('is-on'));
+    });
+  }
+</script>

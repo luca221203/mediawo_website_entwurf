@@ -8,10 +8,15 @@ export const site = {
   claim: 'Medienagentur aus Trier',
   city: 'Trier',
   email: 'hallo@media-wo.de', // PLATZHALTER – richtige Adresse prüfen
-  // Ziel-URL für das Kontaktformular (z. B. Formspree, Web3Forms oder eigener Server).
-  // Leer = Formular zeigt an, dass es noch nicht verbunden ist. Bei Hosting auf Netlify greift alternativ "Netlify Forms".
-  formEndpoint: '',
   phone: '+49 000 000000', // PLATZHALTER
+  // WhatsApp-Nummer im internationalen Format, nur Ziffern (z. B. 491701234567) – PLATZHALTER
+  whatsapp: '49000000000',
+  // Rechtliche Angaben für Impressum & Datenschutz – bitte prüfen/ergänzen
+  legal: {
+    owners: ['Kai Olbrich', 'Luca Wunderlich'],
+    form: 'Mediawo GbR', // PLATZHALTER: Rechtsform prüfen (z. B. GbR, UG, Einzelunternehmen)
+    vatId: '', // USt-IdNr. nach § 27a UStG, falls vorhanden – leer = Zeile wird ausgeblendet
+  },
   address: ['Martin-Schunck-Straße 19', '54292 Trier'],
   socials: [
     { label: 'IG', name: 'Instagram', href: '#' },
@@ -280,5 +285,34 @@ export const faq = [
   {
     q: 'Unterstützt Mediawo auch bei Recruiting und Employer Branding?',
     a: 'Ja. Mit Recruiting-Videos, Social-Media-Kampagnen und Karriereseiten zeigen wir Ihr Unternehmen als attraktiven Arbeitgeber und erreichen Fachkräfte und Auszubildende dort, wo sie sich informieren – etwa auf Instagram, TikTok oder LinkedIn.',
+  },
+];
+
+// ─────────────────────────────────────────────────────────────
+//  ANFRAGE-CHECK – kurzer Fragenkatalog statt Kontaktformular.
+//  Am Ende öffnen sich Mail oder WhatsApp mit vorausgefülltem Text.
+// ─────────────────────────────────────────────────────────────
+export const finder = [
+  {
+    id: 'ziel',
+    label: 'Ziel',
+    q: 'Was möchten Sie erreichen?',
+    multi: false,
+    options: ['Mehr Kunden gewinnen', 'Neue Mitarbeitende finden', 'Professioneller auftreten', 'Abläufe vereinfachen', 'Etwas anderes'],
+  },
+  {
+    id: 'leistung',
+    label: 'Leistungen',
+    q: 'Was brauchen Sie dafür?',
+    hint: 'Mehrfachauswahl möglich',
+    multi: true,
+    options: ['Video', 'Social Media', 'Website', 'Branding', 'KI & Automatisierung', 'Weiß ich noch nicht'],
+  },
+  {
+    id: 'start',
+    label: 'Start',
+    q: 'Wann soll es losgehen?',
+    multi: false,
+    options: ['So schnell wie möglich', 'In 1–3 Monaten', 'Später / noch offen'],
   },
 ];

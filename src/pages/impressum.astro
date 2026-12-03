@@ -1,18 +1,72 @@
 ---
-import Base from '../layouts/Base.astro';
+import LegalPage from '../components/LegalPage.astro';
+import { site } from '../data/site';
+const { legal } = site;
 ---
 
-<Base title="Impressum – Mediawo">
-  <section class="container legal">
-    <h1>Impressum</h1>
-    <p>PLATZHALTER – der rechtssichere Text folgt. (Pflichtseite in Deutschland.)</p>
-    <p class="credit">Kartengrundlage Rheinland-Pfalz: <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a> von Victor Cazanave, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Ausschnitt verändert.</p>
-  </section>
-</Base>
+<LegalPage title="Impressum" updated="Dezember 2026">
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <address>
+    {legal.form}<br />
+    {site.address[0]}<br />
+    {site.address[1]}<br />
+    Deutschland
+  </address>
 
-<style>
-  .legal { padding-block: 160px 120px; min-height: 70vh; }
-  .legal .credit { margin-top: 24px; font-size: 0.8125rem; color: var(--c-muted); }
-  .legal .credit a { text-decoration: underline; text-underline-offset: 3px; }
-  .legal h1 { font-size: clamp(2.4rem, 6vw, 5rem); margin-bottom: 32px; }
-</style>
+  <h2>Vertreten durch</h2>
+  <p>{legal.owners.join(' und ')}</p>
+
+  <h2>Kontakt</h2>
+  <p>
+    Telefon: <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br />
+    E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
+
+  {legal.vatId && (
+    <>
+      <h2>Umsatzsteuer-ID</h2>
+      <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: {legal.vatId}</p>
+    </>
+  )}
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>{legal.owners.join(' und ')}, Anschrift wie oben</p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>
+    Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
+    Verbraucherschlichtungsstelle teilzunehmen.
+  </p>
+
+  <h2>Haftung für Inhalte</h2>
+  <p>
+    Die Inhalte dieser Website wurden mit größtmöglicher Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und
+    Aktualität der Inhalte übernehmen wir jedoch keine Gewähr. Als Diensteanbieter sind wir für eigene Inhalte auf diesen
+    Seiten nach den allgemeinen Gesetzen verantwortlich. Wir sind jedoch nicht verpflichtet, übermittelte oder gespeicherte
+    fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.
+    Sobald uns Rechtsverletzungen bekannt werden, entfernen wir die betreffenden Inhalte umgehend.
+  </p>
+
+  <h2>Haftung für Links</h2>
+  <p>
+    Diese Website enthält Links zu externen Websites Dritter (z. B. Instagram, WhatsApp), auf deren Inhalte wir keinen
+    Einfluss haben. Für diese Inhalte ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Zum Zeitpunkt der
+    Verlinkung waren keine Rechtsverstöße erkennbar. Bei Bekanntwerden von Rechtsverletzungen entfernen wir derartige
+    Links umgehend.
+  </p>
+
+  <h2>Urheberrecht</h2>
+  <p>
+    Die Inhalte und Werke auf dieser Website – insbesondere Texte, Fotos, Videos und Gestaltung – unterliegen dem deutschen
+    Urheberrecht. Bilder und Videos aus Kundenprojekten werden mit Zustimmung der jeweiligen Auftraggeber gezeigt.
+    Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen
+    der vorherigen schriftlichen Zustimmung.
+  </p>
+
+  <h2>Bildnachweise</h2>
+  <p>
+    Kartengrundlage Rheinland-Pfalz: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener noreferrer">svg-maps</a>{' '}
+    von Victor Cazanave, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>,
+    Ausschnitt verändert.
+  </p>
+</LegalPage>

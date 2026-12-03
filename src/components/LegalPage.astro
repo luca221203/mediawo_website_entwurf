@@ -1,0 +1,28 @@
+---
+// Gemeinsames Layout für Impressum & Datenschutz: gut lesbarer Fließtext.
+import Base from '../layouts/Base.astro';
+interface Props { title: string; updated?: string }
+const { title, updated } = Astro.props;
+---
+
+<Base title={`${title} – Mediawo`} description={`${title} der Mediawo Medienagentur, Trier.`}>
+  <article class="container legal">
+    <h1>{title}</h1>
+    {updated && <p class="legal-updated">Stand: {updated}</p>}
+    <div class="legal-body"><slot /></div>
+  </article>
+</Base>
+
+<style>
+  .legal { padding-block: clamp(140px, 16vw, 200px) var(--section-space); }
+  .legal h1 { font-size: clamp(2.2rem, 5.5vw, 4.4rem); }
+  .legal-updated { margin-top: 16px; color: var(--c-muted); font-size: 0.875rem; }
+  .legal-body { max-width: 72ch; margin-top: clamp(40px, 5vw, 72px); display: grid; gap: 18px; font-weight: 300; line-height: 1.8; color: rgba(255, 255, 255, 0.85); }
+  .legal-body :global(h2) { margin-top: 32px; font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 700; text-transform: uppercase; color: var(--c-white); line-height: 1.3; }
+  .legal-body :global(h3) { margin-top: 12px; font-size: 1rem; font-weight: 600; color: var(--c-white); }
+  .legal-body :global(ul) { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+  .legal-body :global(a) { color: var(--c-white); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .legal-body :global(a:hover) { color: var(--c-red); }
+  .legal-body :global(address) { font-style: normal; }
+  .legal-body :global(.todo) { color: var(--c-red); font-weight: 500; }
+</style>

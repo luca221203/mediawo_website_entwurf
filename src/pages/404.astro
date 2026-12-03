@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Seite nicht gefunden – Mediawo">
+  <section class="container notfound">
+    <p class="eyebrow">Fehler 404</p>
+    <h1>Diese Seite gibt es nicht.</h1>
+    <p class="lead">Vielleicht hat sich die Adresse geändert. Über die Startseite finden Sie alles Wichtige.</p>
+    <a href="/" class="pill">Zur Startseite <span aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .notfound { min-height: 80vh; display: grid; align-content: center; gap: 24px; padding-block: 160px 120px; }
+  .notfound h1 { font-size: clamp(2.2rem, 6vw, 5rem); max-width: 14ch; }
+  .lead { color: var(--c-muted); font-weight: 300; max-width: 46ch; }
+</style>

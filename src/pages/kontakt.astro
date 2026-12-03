@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import ContactForm from '../components/ContactForm.astro';
+import ProjectFinder from '../components/ProjectFinder.astro';
 import RlpMap from '../components/RlpMap.astro';
 import { site } from '../data/site';
 ---
@@ -10,12 +10,12 @@ import { site } from '../data/site';
   <PageHeader
     eyebrow="Kontakt"
     title="Kontakt aufnehmen."
-    intro="Beschreiben Sie uns kurz Ihr Vorhaben. Wir melden uns innerhalb von zwei Werktagen mit einer ersten Einschätzung."
+    intro="Drei kurze Fragen, dann öffnet sich Ihre Anfrage per E-Mail oder WhatsApp – schon ausgefüllt. Wir melden uns innerhalb von zwei Werktagen."
   />
 
   <section class="container contact">
     <div class="contact-form reveal">
-      <ContactForm id="kontakt" />
+      <ProjectFinder id="finder-kontakt" />
     </div>
 
     <aside class="contact-side">
@@ -28,6 +28,10 @@ import { site } from '../data/site';
         <div class="reveal" style="transition-delay:80ms">
           <dt>Telefon</dt>
           <dd><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></dd>
+        </div>
+        <div class="reveal" style="transition-delay:120ms">
+          <dt>WhatsApp</dt>
+          <dd><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer">Nachricht schreiben</a></dd>
         </div>
         <div class="reveal" style="transition-delay:160ms">
           <dt>Adresse</dt>

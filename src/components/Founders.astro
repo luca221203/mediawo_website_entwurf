@@ -13,7 +13,7 @@ import { team as founders } from '../data/site';
         der andere mit Mediendesign im Rücken. Diese Mischung aus Strategie und Kreativität ist unsere Stärke.
         Bei uns haben Sie feste Ansprechpartner, die zuhören, ehrlich beraten und anpacken.
       </p>
-      <a href="/ueber-uns" class="founders-cta reveal">Mehr erfahren <span aria-hidden="true">→</span></a>
+      <a href="/ueber-uns" class="pill pill--on-red founders-cta reveal">Mehr erfahren <span aria-hidden="true">→</span></a>
     </div>
 
     <ul class="founders-people">
@@ -47,13 +47,6 @@ import { team as founders } from '../data/site';
   .founders-text { display: grid; gap: 28px; align-content: center; }
   .founders-title { font-size: clamp(1.9rem, 3.8vw, 3.8rem); max-width: 14ch; }
   .founders-copy { max-width: 44ch; font-weight: 300; line-height: 1.75; color: rgba(255, 255, 255, 0.88); }
-  .founders-cta {
-    width: fit-content; display: inline-flex; gap: 10px; align-items: center;
-    padding: 15px 26px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.6);
-    font-size: 0.9375rem; font-weight: 500;
-    transition: background 0.3s, color 0.3s, border-color 0.3s;
-  }
-  .founders-cta:hover { background: var(--c-white); color: var(--c-red); border-color: var(--c-white); }
 
   .founders-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 32px); }
   .person:nth-child(2) { margin-top: clamp(0px, 6vw, 96px); }
